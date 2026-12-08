@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BURGER HOUSE — Onlayn Menyu</title>
+  <title>BURGER HOUSE — Fast Food Menyu</title>
 
-  <!-- Google Fonts: Syne (Display) + Plus Jakarta Sans (UI) -->
+  <!-- Google Fonts: Syne (Display) & Plus Jakarta Sans (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,11 +18,12 @@
       theme: {
         extend: {
           colors: {
-            espresso: '#0E0D0C',
+            espresso: '#0D0C0B',
             surface: '#171513',
             surfaceHover: '#1F1C19',
-            bone: '#F6F2EB',
-            stoneMuted: '#9B948B',
+            warmBorder: '#2A2520',
+            bone: '#F7F4EF',
+            sandMuted: '#A89F94',
             amberBrioche: '#E59535',
             amberHover: '#F0A446',
           },
@@ -35,15 +36,11 @@
     };
   </script>
 
-  <!-- Leaflet.js CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
   <style>
     /* Base & Scrollbar Polish */
     html, body {
-      background-color: #0E0D0C;
-      color: #F6F2EB;
+      background-color: #0D0C0B;
+      color: #F7F4EF;
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
       scroll-behavior: smooth;
@@ -58,55 +55,7 @@
       scrollbar-width: none;
     }
 
-    /* Hairline border utility */
-    .hairline {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .hairline-b {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .hairline-t {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* Leaflet Dark Theme Overrides */
-    .leaflet-container {
-      background: #141210 !important;
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-    .leaflet-control-attribution {
-      background: rgba(14, 13, 12, 0.75) !important;
-      color: #9B948B !important;
-      font-size: 10px !important;
-    }
-    .leaflet-control-attribution a {
-      color: #E59535 !important;
-    }
-    .leaflet-bar a {
-      background-color: #171513 !important;
-      color: #F6F2EB !important;
-      border-color: rgba(255, 255, 255, 0.1) !important;
-    }
-    .leaflet-bar a:hover {
-      background-color: #24201C !important;
-    }
-
-    /* Custom Map Pin Pulse */
-    .custom-pin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    @keyframes pinPulse {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(1.6); opacity: 0; }
-    }
-    .pin-ring {
-      animation: pinPulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-    }
-
-    /* Modal / Sheet Transitions */
+    /* Sheet & Modal Transitions */
     .sheet-backdrop {
       transition: opacity 0.25s ease;
     }
@@ -117,62 +66,48 @@
 </head>
 <body class="min-h-screen flex flex-col bg-espresso text-bone antialiased selection:bg-amberBrioche selection:text-espresso pb-28 sm:pb-24">
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="w-full bg-espresso/95 backdrop-blur-md hairline-b">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
-      <!-- Brand & Status -->
-      <div class="flex items-center justify-between sm:justify-start gap-4">
+  <!-- ==================== HEADER & RESTAURANT INFO ==================== -->
+  <header class="w-full bg-espresso/95 backdrop-blur-md border-b border-warmBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-3.5">
+      
+      <!-- Top Row: Brand & Direct Call Pill -->
+      <div class="flex items-center justify-between gap-3">
         <div>
-          <h1 id="brand-name" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-bone leading-none">
+          <h1 id="brand-name" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-bone leading-none">
             BURGER HOUSE
           </h1>
-          <div class="flex items-center gap-2 mt-1.5">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span id="working-hours" class="text-xs text-stoneMuted font-medium tracking-wide">
-              Ochiq • 10:00 – 23:00
-            </span>
-          </div>
+          <p id="brand-subtitle" class="text-xs sm:text-sm text-amberBrioche font-semibold tracking-wide mt-1">
+            Fast Food • Enjoy your meal!
+          </p>
         </div>
 
-        <!-- Mobile-only quick phone pill -->
-        <a id="header-phone-mobile" href="tel:+998901234567" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hairline text-xs font-semibold text-amberBrioche active:scale-95 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-          </svg>
-          <span class="phone-display-text">+998 90 123 45 67</span>
+        <!-- One-tap Phone Call Button -->
+        <a id="header-call-btn" href="tel:+998502021850" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-warmBorder text-bone font-bold text-xs sm:text-sm transition active:scale-95 shrink-0 shadow-md">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-amberBrioche/15 text-amberBrioche">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+            </svg>
+          </span>
+          <span class="phone-short-text">50-202-18-50</span>
         </a>
       </div>
 
-      <!-- Actions: Phone (Desktop) & Location Picker -->
-      <div class="flex items-center gap-2.5">
-        <a id="header-phone-desktop" href="tel:+998901234567" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover hairline text-sm font-semibold text-bone transition">
-          <svg class="w-4 h-4 text-amberBrioche" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-          </svg>
-          <span class="phone-display-text">+998 90 123 45 67</span>
-        </a>
-
-        <button id="header-location-btn" type="button" onclick="openLocationModal('customer')" class="w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover hairline text-xs sm:text-sm font-medium text-bone transition active:scale-[0.98]">
-          <span class="flex items-center gap-2 truncate">
-            <svg id="header-loc-icon" class="w-4 h-4 text-amberBrioche shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-            </svg>
-            <span id="header-loc-label" class="truncate max-w-[220px] sm:max-w-[190px]">Lokatsiya belgilash</span>
-          </span>
-          <svg class="w-3.5 h-3.5 text-stoneMuted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
-        </button>
+      <!-- Clear Address Banner -->
+      <div class="flex items-start sm:items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-surface border border-warmBorder text-xs sm:text-sm">
+        <svg class="w-4 h-4 text-amberBrioche shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+        </svg>
+        <p class="text-sandMuted leading-snug">
+          <span class="text-bone font-semibold">Manzil:</span>
+          <span id="header-address" class="ml-1">Mikrorayon, «Nilufar» restorani yonida, svetafor oldida</span>
+        </p>
       </div>
     </div>
   </header>
 
-  <!-- ==================== STICKY CATEGORY NAV ==================== -->
-  <nav class="sticky top-0 z-30 bg-espresso/90 backdrop-blur-xl hairline-b">
+  <!-- ==================== STICKY CATEGORY FILTER PILLS ==================== -->
+  <nav class="sticky top-0 z-30 bg-espresso/90 backdrop-blur-xl border-b border-warmBorder">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
       <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
         <!-- Category pills injected via JS -->
@@ -180,186 +115,94 @@
     </div>
   </nav>
 
-  <!-- ==================== MAIN MENU GRID ==================== -->
+  <!-- ==================== MAIN MENU FEED / GRID ==================== -->
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10">
-    <div id="menu-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-      <!-- Pure Menu Cards (ONLY Image, Name, Price) injected via JS -->
+    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Grouped Menu Cards injected via JS -->
     </div>
   </main>
 
-  <!-- ==================== MINIMAL FOOTER ==================== -->
-  <footer class="w-full hairline-t bg-espresso mt-auto">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
+  <!-- ==================== CLEAN FOOTER ==================== -->
+  <footer class="w-full border-t border-warmBorder bg-espresso mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
-        <p class="font-display font-bold text-base text-bone tracking-tight">BURGER HOUSE</p>
-        <p id="footer-address" class="text-stoneMuted text-xs mt-1">Kattaqo'rg'on shahri, Amir Temur ko'chasi</p>
-        <p id="footer-hours" class="text-stoneMuted text-xs mt-0.5">Har kuni: 10:00 – 23:00</p>
+        <p class="font-display font-bold text-lg text-bone tracking-tight">BURGER HOUSE</p>
+        <p id="footer-address" class="text-sandMuted text-xs sm:text-sm mt-1">
+          Mikrorayon, «Nilufar» restorani yonida, svetafor oldida
+        </p>
       </div>
-      <a id="footer-phone" href="tel:+998901234567" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover hairline text-amberBrioche font-semibold transition">
+      <a id="footer-call-btn" href="tel:+998502021850" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-warmBorder text-amberBrioche font-bold text-sm transition active:scale-95">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
         </svg>
-        <span class="phone-display-text">+998 90 123 45 67</span>
+        <span class="phone-full-text">+998 50 202 18 50</span>
       </a>
     </div>
   </footer>
 
-  <!-- ==================== STICKY FLOATING BOTTOM ACTION BAR ==================== -->
+  <!-- ==================== STICKY BOTTOM CALL BAR ==================== -->
   <div class="fixed bottom-0 inset-x-0 z-40 pointer-events-none px-3 sm:px-6 pb-4 pt-2">
-    <div class="max-w-xl mx-auto pointer-events-auto flex items-center gap-2.5 p-2 rounded-2xl bg-surface/95 backdrop-blur-xl hairline shadow-2xl shadow-black/70">
-      <!-- Quick Location Button -->
-      <button id="bottom-loc-btn" type="button" onclick="openLocationModal('customer')" class="relative flex flex-col items-center justify-center px-3.5 py-2.5 rounded-xl bg-espresso/80 hover:bg-espresso hairline text-bone transition active:scale-95 shrink-0">
-        <span id="bottom-loc-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-surface flex items-center justify-center"></span>
-        <svg class="w-5 h-5 text-amberBrioche" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+    <div class="max-w-lg mx-auto pointer-events-auto flex items-center justify-between gap-3 p-2.5 pl-4 rounded-2xl bg-surface/95 backdrop-blur-xl border border-warmBorder shadow-2xl shadow-black/80">
+      <div class="flex flex-col leading-tight">
+        <span class="text-[11px] uppercase tracking-wider text-sandMuted font-semibold">Buyurtma uchun</span>
+        <span class="phone-short-text text-base sm:text-lg font-extrabold text-bone tracking-tight">50-202-18-50</span>
+      </div>
+      <a id="sticky-call-btn" href="tel:+998502021850" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amberBrioche hover:bg-amberHover text-espresso font-extrabold text-sm transition active:scale-95 shadow-lg shadow-amberBrioche/20">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
         </svg>
-        <span class="text-[10px] font-medium text-stoneMuted mt-0.5 leading-none">Lokatsiya</span>
-      </button>
-
-      <!-- Primary Click-to-Call Button -->
-      <a id="bottom-call-btn" href="tel:+998901234567" class="flex-1 flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl bg-amberBrioche hover:bg-amberHover text-espresso font-bold transition active:scale-[0.98] shadow-lg shadow-amberBrioche/20">
-        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-espresso/15 shrink-0">
-          <svg class="w-4 h-4 text-espresso" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-          </svg>
-        </span>
-        <div class="flex flex-col text-left leading-tight">
-          <span class="text-xs sm:text-sm font-extrabold tracking-tight">Qo'ng'iroq qilib zakaz berish</span>
-          <span class="phone-display-text text-[11px] font-semibold opacity-85">+998 90 123 45 67</span>
-        </div>
+        <span>Qo'ng'iroq qilish</span>
       </a>
     </div>
   </div>
 
-  <!-- ==================== ITEM QUICK-VIEW SHEET ==================== -->
+  <!-- ==================== ITEM DETAIL BOTTOM-SHEET / MODAL ==================== -->
   <div id="item-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm opacity-0" onclick="closeItemModal()"></div>
-    <div id="item-modal-panel" class="sheet-panel relative w-full sm:max-w-md bg-surface hairline rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl translate-y-full sm:translate-y-4 opacity-0">
+    <div class="sheet-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm opacity-0" onclick="closeItemModal()"></div>
+    <div id="item-modal-panel" class="sheet-panel relative w-full sm:max-w-md max-h-[90vh] flex flex-col bg-surface border border-warmBorder rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl translate-y-full sm:translate-y-4 opacity-0">
+      
       <!-- Close Button -->
-      <button type="button" onclick="closeItemModal()" aria-label="Yopish" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-espresso/75 backdrop-blur-md text-bone flex items-center justify-center hairline hover:bg-espresso transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button type="button" onclick="closeItemModal()" aria-label="Yopish" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-espresso/80 backdrop-blur-md text-bone flex items-center justify-center border border-warmBorder hover:bg-espresso transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
 
-      <!-- Large Photo -->
-      <div class="w-full aspect-[4/3] bg-espresso overflow-hidden">
+      <!-- Large Appetizing Photo -->
+      <div class="w-full aspect-[16/10] bg-espresso overflow-hidden shrink-0 relative">
         <img id="modal-item-img" src="" alt="" class="w-full h-full object-cover" />
+        <span id="modal-item-badge" class="hidden absolute bottom-3 left-3 px-3 py-1 rounded-full bg-espresso/85 backdrop-blur-md border border-warmBorder text-amberBrioche text-xs font-bold"></span>
       </div>
 
-      <!-- Details & Single Call CTA -->
-      <div class="p-5 sm:p-6">
-        <div class="flex items-start justify-between gap-4 mb-5">
-          <h3 id="modal-item-name" class="text-lg sm:text-xl font-bold text-bone leading-snug"></h3>
-          <span id="modal-item-price" class="text-base sm:text-lg font-bold text-amberBrioche whitespace-nowrap"></span>
+      <!-- Content Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div>
+          <h3 id="modal-item-title" class="font-display text-xl sm:text-2xl font-extrabold text-bone leading-tight"></h3>
+          <p id="modal-item-subtitle" class="text-xs sm:text-sm text-sandMuted mt-1 hidden"></p>
         </div>
 
-        <a id="modal-call-btn" href="tel:+998901234567" class="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl bg-amberBrioche hover:bg-amberHover text-espresso font-bold text-sm sm:text-base transition active:scale-[0.98]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <!-- Variants / Price List inside Modal -->
+        <div id="modal-variants-container" class="space-y-2">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Restaurant Address Box -->
+        <div class="p-3 rounded-2xl bg-espresso/80 border border-warmBorder flex items-start gap-2.5 text-xs text-sandMuted">
+          <svg class="w-4 h-4 text-amberBrioche shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          </svg>
+          <span id="modal-address" class="leading-snug">Mikrorayon, «Nilufar» restorani yonida, svetafor oldida</span>
+        </div>
+
+        <!-- Prominent Call CTA -->
+        <a id="modal-call-btn" href="tel:+998502021850" class="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl bg-amberBrioche hover:bg-amberHover text-espresso font-extrabold text-sm sm:text-base transition active:scale-[0.98] shadow-lg shadow-amberBrioche/20">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
           </svg>
-          <span>Qo'ng'iroq qilib zakaz qilish</span>
+          <span>Qo'ng'iroq qilib buyurtma berish • 50-202-18-50</span>
         </a>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== LOCATION PICKER MODAL ==================== -->
-  <div id="location-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm opacity-0" onclick="closeLocationModal()"></div>
-    <div id="location-modal-panel" class="sheet-panel relative w-full sm:max-w-lg max-h-[92vh] flex flex-col bg-surface hairline rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl translate-y-full sm:translate-y-4 opacity-0">
-      
-      <!-- Modal Header -->
-      <div class="px-5 pt-5 pb-3 flex items-center justify-between hairline-b shrink-0">
-        <h2 class="font-display text-lg font-bold text-bone">Lokatsiya</h2>
-        <button type="button" onclick="closeLocationModal()" aria-label="Yopish" class="w-8 h-8 rounded-full bg-espresso text-stoneMuted hover:text-bone flex items-center justify-center hairline transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Subtle Tabs -->
-      <div class="px-5 pt-3 pb-2 shrink-0">
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-espresso hairline">
-          <button id="tab-customer" type="button" onclick="switchLocationTab('customer')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg transition">
-            Mening manzilim
-          </button>
-          <button id="tab-restaurant" type="button" onclick="switchLocationTab('restaurant')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg transition">
-            Burger House manzili
-          </button>
-        </div>
-      </div>
-
-      <!-- Interactive Map Container -->
-      <div class="relative mx-5 my-2 h-60 sm:h-64 rounded-2xl overflow-hidden hairline bg-espresso shrink-0">
-        <div id="leaflet-map" class="w-full h-full z-0"></div>
-        
-        <!-- Auto-detect GPS button (Customer tab only) -->
-        <button id="gps-detect-btn" type="button" onclick="detectUserLocation()" class="absolute bottom-3 right-3 z-[400] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso/90 hover:bg-espresso text-bone text-xs font-semibold hairline shadow-lg backdrop-blur-md transition active:scale-95">
-          <svg class="w-4 h-4 text-amberBrioche" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364-5.364l-1.414 1.414M8.05 15.95l-1.414 1.414m0-11.314l1.414 1.414m7.9 7.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
-          </svg>
-          <span>Joriy joylashuvim</span>
-        </button>
-      </div>
-
-      <!-- Tab Content: Customer Delivery Pin -->
-      <div id="panel-customer" class="px-5 pb-5 pt-2 overflow-y-auto space-y-3">
-        <div class="p-3 rounded-xl bg-espresso/70 hairline">
-          <p class="text-[11px] uppercase tracking-wider text-stoneMuted font-semibold">Tanlangan nuqta</p>
-          <p id="selected-address-text" class="text-sm text-bone font-medium mt-0.5 leading-snug">
-            Xaritadan nuqtani bosing yoki belgini suring
-          </p>
-          <p id="selected-coords-text" class="text-[11px] text-stoneMuted mt-1 font-mono"></p>
-        </div>
-
-        <div>
-          <input id="landmark-input" type="text" placeholder="Mo'ljal, uy/xonadon (ixtiyoriy)..." class="w-full px-3.5 py-2.5 rounded-xl bg-espresso hairline text-sm text-bone placeholder-stoneMuted focus:outline-none focus:border-amberBrioche transition" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="saveCustomerLocation()" class="w-full py-3 px-4 rounded-xl bg-amberBrioche hover:bg-amberHover text-espresso font-bold text-sm transition active:scale-[0.98]">
-            Lokatsiyani saqlash
-          </button>
-          <button type="button" onclick="copyLocationLink()" class="w-full py-3 px-4 rounded-xl bg-espresso hover:bg-surfaceHover hairline text-bone font-semibold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 text-amberBrioche" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
-            </svg>
-            <span>Manzil linkini nusxalash</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab Content: Restaurant Location -->
-      <div id="panel-restaurant" class="hidden px-5 pb-5 pt-2 space-y-3">
-        <div class="p-3.5 rounded-xl bg-espresso/70 hairline">
-          <p class="font-display font-bold text-bone text-base">BURGER HOUSE</p>
-          <p id="rest-modal-address" class="text-sm text-stoneMuted mt-1"></p>
-          <p id="rest-modal-hours" class="text-xs text-amberBrioche mt-1.5 font-medium"></p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <a id="google-maps-nav" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-amberBrioche hover:bg-amberHover text-espresso font-bold text-sm text-center transition">
-            Google Maps
-          </a>
-          <a id="yandex-maps-nav" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-espresso hover:bg-surfaceHover hairline text-bone font-semibold text-sm text-center transition">
-            Yandex Maps
-          </a>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
-    <div class="px-4 py-2.5 rounded-xl bg-bone text-espresso text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
-      <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-      </svg>
-      <span id="toast-message"></span>
     </div>
   </div>
 
@@ -367,219 +210,187 @@
   <script>
     /**
      * =========================================================================
-     * 1. RESTORAN SOZLAMALARI (O'zgartirish uchun qulay qism)
+     * 1. RESTORAN MA'LUMOTLARI (O'zgartirish uchun qulay joy)
      * =========================================================================
      */
-    const RESTAURANT_CONFIG = {
+    const RESTAURANT_INFO = {
       name: "BURGER HOUSE",
-      phoneRaw: "+998901234567",
-      phoneDisplay: "+998 90 123 45 67",
-      workingHours: "Ochiq • 10:00 – 23:00",
-      workingHoursFooter: "Har kuni: 10:00 – 23:00",
-      address: "Kattaqo'rg'on shahri, Amir Temur ko'chasi, 14-uy",
-      coordinates: {
-        lat: 39.8989,
-        lng: 66.2561,
-        zoom: 14
-      }
+      subtitle: "Fast Food • Enjoy your meal!",
+      address: "Mikrorayon, «Nilufar» restorani yonida, svetafor oldida",
+      phoneRaw: "+998502021850",
+      phoneFull: "+998 50 202 18 50",
+      phoneShort: "50-202-18-50"
     };
 
     /**
      * =========================================================================
-     * 2. MENYU RO'YXATI (Faqat rasm, nom, narx va kategoriya)
+     * 2. MENYU MA'LUMOTLARI (Har bir taom/guruh uchun 1 ta rasm + turlar/narxlar)
+     * Narxlarni keyinchalik shu yerdan osongina o'zgartirish mumkin.
      * =========================================================================
      */
-    const CATEGORIES = ["Hammasi", "Burgerlar", "Setlar", "Gazaklar", "Ichimliklar"];
+    const CATEGORIES = ["Barchasi", "Burgerlar", "Fast Food", "Sneklar", "Qahva & Desert"];
 
-    const MENU_ITEMS = [
-      // Burgerlar
+    const MENU_DATA = [
+      // A) BURGERLAR (Bitta rasm + 4 xil tur narxlari bilan)
       {
-        id: 1,
-        name: "Classic Beef Burger",
-        price: 38000,
+        id: "burgerlar",
         category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 2,
-        name: "Double Cheeseburger",
-        price: 49000,
-        category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 3,
-        name: "Crispy Chicken Burger",
-        price: 34000,
-        category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 4,
-        name: "BBQ Smash Burger",
-        price: 46000,
-        category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 5,
-        name: "Truffle Mushroom Burger",
-        price: 52000,
-        category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 6,
-        name: "Jalapeño Spicy Burger",
-        price: 44000,
-        category: "Burgerlar",
-        image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80"
+        title: "Burgerlar",
+        badge: "4 xil tur",
+        subtitle: "Mazali va issiq burgerlar",
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Burger oddiy", price: "30 000 so'm" },
+          { name: "Burger KFC", price: "30 000 so'm" },
+          { name: "Burger 4 luka", price: "35 000 so'm" },
+          { name: "Burger Derevenskiy", price: "40 000 so'm" }
+        ]
       },
 
-      // Setlar
+      // B) FAST FOOD (Kichikdan kattagacha narx oralig'i bilan)
       {
-        id: 7,
-        name: "Burger House Set",
-        price: 62000,
-        category: "Setlar",
-        image: "https://images.unsplash.com/photo-1610440042657-612c34d95e9f?auto=format&fit=crop&w=800&q=80"
+        id: "xot-dog",
+        category: "Fast Food",
+        title: "Xot dog",
+        badge: "Kichik – Katta",
+        subtitle: "Kichikdan kattagacha • 10 000 dan 45 000 gacha",
+        priceRange: "10 000 – 45 000 so'm",
+        image: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Kichikdan kattagacha", price: "10 000 – 45 000 so'm" }
+        ]
       },
       {
-        id: 8,
-        name: "Duo Combo Set",
-        price: 115000,
-        category: "Setlar",
-        image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80"
+        id: "lavash-kurinniy",
+        category: "Fast Food",
+        title: "Lavash kurinniy",
+        badge: "Kichik – Katta",
+        subtitle: "Kichik va katta porsiyalar • 30 000 dan 50 000 gacha",
+        priceRange: "30 000 – 50 000 so'm",
+        image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Kichik va katta porsiyalar", price: "30 000 – 50 000 so'm" }
+        ]
+      },
+      {
+        id: "donar",
+        category: "Fast Food",
+        title: "Donar",
+        badge: "Kichik – Katta",
+        subtitle: "Kichikdan kattagacha • 35 000 dan 50 000 gacha",
+        priceRange: "35 000 – 50 000 so'm",
+        image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Kichikdan kattagacha", price: "35 000 – 50 000 so'm" }
+        ]
+      },
+      {
+        id: "sendvich",
+        category: "Fast Food",
+        title: "Sendvich",
+        badge: "Kichik – Katta",
+        subtitle: "Kichikdan kattagacha • 25 000 dan 45 000 gacha",
+        priceRange: "25 000 – 45 000 so'm",
+        image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Kichikdan kattagacha", price: "25 000 – 45 000 so'm" }
+        ]
       },
 
-      // Gazaklar
+      // C) SNEKLAR
       {
-        id: 9,
-        name: "Kartoshka Fri",
-        price: 18000,
-        category: "Gazaklar",
-        image: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=800&q=80"
+        id: "fri",
+        category: "Sneklar",
+        title: "Fri (Kartoshka fri)",
+        badge: "Snek",
+        subtitle: "Qarsildoq va issiq kartoshka fri",
+        priceRange: "Buyurtma uchun",
+        image: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Kartoshka fri", price: "Buyurtma uchun" }
+        ]
       },
       {
-        id: 10,
-        name: "Tovuq Naggetslar (6 dona)",
-        price: 24000,
-        category: "Gazaklar",
-        image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80"
+        id: "naggetsi",
+        category: "Sneklar",
+        title: "Naggetsi",
+        badge: "Snek",
+        subtitle: "Qarsildoq tovuq naggetslari",
+        priceRange: "Buyurtma uchun",
+        image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Tovuq naggetsi", price: "Buyurtma uchun" }
+        ]
       },
       {
-        id: 11,
-        name: "Piyoz Halqalari",
-        price: 20000,
-        category: "Gazaklar",
-        image: "https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=800&q=80"
+        id: "sirli-tayoqcha",
+        category: "Sneklar",
+        title: "Sirli tayoqcha (Çedder)",
+        badge: "Çedder pishloq",
+        subtitle: "Eriydigan çedder pishloqli qarsildoq tayoqchalar",
+        priceRange: "Buyurtma uchun",
+        image: "https://images.unsplash.com/photo-1548340748-6d2b7d7da280?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Sirli tayoqcha (Çedder)", price: "Buyurtma uchun" }
+        ]
       },
 
-      // Ichimliklar
+      // D) QAHVA & DESERT
       {
-        id: 12,
-        name: "Coca-Cola 0.5L",
-        price: 12000,
-        category: "Ichimliklar",
-        image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80"
+        id: "qahva",
+        category: "Qahva & Desert",
+        title: "Qahva",
+        badge: "2 xil tur",
+        subtitle: "Issiq va xushbo'y qahva turlari",
+        image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Qora qahva", price: "Buyurtma uchun" },
+          { name: "Sutli qahva", price: "Buyurtma uchun" }
+        ]
       },
       {
-        id: 13,
-        name: "Muzli Limonad",
-        price: 18000,
-        category: "Ichimliklar",
-        image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 14,
-        name: "Shokoladli Milkshake",
-        price: 26000,
-        category: "Ichimliklar",
-        image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80"
+        id: "desertlar",
+        category: "Qahva & Desert",
+        title: "Desertlar",
+        badge: "4 xil tur",
+        subtitle: "Yangi va mazali shirinliklar",
+        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80",
+        variants: [
+          { name: "Malina muss", price: "Buyurtma uchun" },
+          { name: "Snickers", price: "Buyurtma uchun" },
+          { name: "Napaleon", price: "Buyurtma uchun" },
+          { name: "Medovik", price: "Buyurtma uchun" }
+        ]
       }
     ];
 
     /**
      * =========================================================================
-     * 3. STATE & HELPERS
+     * 3. STATE & INITIALIZATION
      * =========================================================================
      */
-    let activeCategory = "Hammasi";
-    let mapInstance = null;
-    let customerMarker = null;
-    let restaurantMarker = null;
-    let currentTab = "customer";
+    let activeCategory = "Barchasi";
 
-    let pinnedLocation = {
-      lat: RESTAURANT_CONFIG.coordinates.lat,
-      lng: RESTAURANT_CONFIG.coordinates.lng,
-      address: "Kattaqo'rg'on, O'zbekiston",
-      landmark: "",
-      isSaved: false
-    };
-
-    // Format price: 38000 -> "38 000 so'm"
-    function formatPrice(amount) {
-      return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
-    }
-
-    // Toast notification
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-message").textContent = message;
-      toast.classList.remove("opacity-0", "-translate-y-3");
-      toast.classList.add("opacity-100", "translate-y-0");
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add("opacity-0", "-translate-y-3");
-        toast.classList.remove("opacity-100", "translate-y-0");
-      }, 2800);
-    }
-
-    /**
-     * =========================================================================
-     * 4. INITIALIZE CONFIG & UI
-     * =========================================================================
-     */
     function initApp() {
-      // Apply Restaurant Config
-      document.getElementById("brand-name").textContent = RESTAURANT_CONFIG.name;
-      document.getElementById("working-hours").textContent = RESTAURANT_CONFIG.workingHours;
-      document.getElementById("footer-address").textContent = RESTAURANT_CONFIG.address;
-      document.getElementById("footer-hours").textContent = RESTAURANT_CONFIG.workingHoursFooter;
-      document.getElementById("rest-modal-address").textContent = RESTAURANT_CONFIG.address;
-      document.getElementById("rest-modal-hours").textContent = RESTAURANT_CONFIG.workingHours;
+      // Populate Restaurant Info
+      document.getElementById("brand-name").textContent = RESTAURANT_INFO.name;
+      document.getElementById("brand-subtitle").textContent = RESTAURANT_INFO.subtitle;
+      document.getElementById("header-address").textContent = RESTAURANT_INFO.address;
+      document.getElementById("footer-address").textContent = RESTAURANT_INFO.address;
+      document.getElementById("modal-address").textContent = RESTAURANT_INFO.address;
 
-      // Update all phone links & labels
-      const telHref = `tel:${RESTAURANT_CONFIG.phoneRaw}`;
-      ["header-phone-mobile", "header-phone-desktop", "footer-phone", "bottom-call-btn", "modal-call-btn"].forEach(id => {
+      // Update Phone Links & Text
+      const telHref = `tel:${RESTAURANT_INFO.phoneRaw}`;
+      ["header-call-btn", "footer-call-btn", "sticky-call-btn", "modal-call-btn"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.setAttribute("href", telHref);
       });
-      document.querySelectorAll(".phone-display-text").forEach(el => {
-        el.textContent = RESTAURANT_CONFIG.phoneDisplay;
+      document.querySelectorAll(".phone-short-text").forEach(el => {
+        el.textContent = RESTAURANT_INFO.phoneShort;
       });
-
-      // Restaurant Navigation Links
-      const { lat, lng } = RESTAURANT_CONFIG.coordinates;
-      document.getElementById("google-maps-nav").href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-      document.getElementById("yandex-maps-nav").href = `https://yandex.uz/maps/?pt=${lng},${lat}&z=16&l=map`;
-
-      // Load saved location from localStorage
-      try {
-        const saved = localStorage.getItem("burger_house_location");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.lat && parsed.lng) {
-            pinnedLocation = { ...parsed, isSaved: true };
-            updateHeaderLocationUI();
-          }
-        }
-      } catch (e) {
-        console.warn("LocalStorage read error:", e);
-      }
+      document.querySelectorAll(".phone-full-text").forEach(el => {
+        el.textContent = RESTAURANT_INFO.phoneFull;
+      });
 
       renderCategories();
       renderMenu();
@@ -587,7 +398,7 @@
 
     /**
      * =========================================================================
-     * 5. CATEGORIES & MENU RENDERING (STRICTLY ONLY IMAGE, NAME, PRICE)
+     * 4. CATEGORY PILLS RENDERING
      * =========================================================================
      */
     function renderCategories() {
@@ -598,10 +409,10 @@
           <button
             type="button"
             onclick="selectCategory('${cat}')"
-            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition active:scale-95 ${
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition active:scale-95 ${
               isActive
                 ? 'bg-amberBrioche text-espresso shadow-md shadow-amberBrioche/20'
-                : 'bg-surface text-stoneMuted hover:text-bone hairline'
+                : 'bg-surface text-sandMuted hover:text-bone border border-warmBorder'
             }"
           >
             ${cat}
@@ -616,59 +427,132 @@
       renderMenu();
     }
 
+    /**
+     * =========================================================================
+     * 5. MENU CARDS RENDERING (1 Photo + Clear Variants / Price Ranges)
+     * =========================================================================
+     */
     function renderMenu() {
       const grid = document.getElementById("menu-grid");
-      const items = activeCategory === "Hammasi"
-        ? MENU_ITEMS
-        : MENU_ITEMS.filter(item => item.category === activeCategory);
+      const filtered = activeCategory === "Barchasi"
+        ? MENU_DATA
+        : MENU_DATA.filter(item => item.category === activeCategory);
 
-      grid.innerHTML = items.map(item => `
-        <article
-          onclick="openItemModal(${item.id})"
-          class="group cursor-pointer bg-surface hairline rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 hover:-translate-y-0.5 active:scale-[0.98]"
-        >
-          <!-- 1. Edge-to-edge Food Photo -->
-          <div class="w-full aspect-square bg-espresso overflow-hidden relative">
-            <img
-              src="${item.image}"
-              alt="${item.name}"
-              loading="lazy"
-              onerror="this.onerror=null; this.src='https://placehold.co/600x600/171513/9B948B?text=BURGER+HOUSE';"
-              class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-            />
-          </div>
+      grid.innerHTML = filtered.map(item => {
+        const isMultiVariant = item.variants && item.variants.length > 1;
 
-          <!-- 2. Name & 3. Price ONLY -->
-          <div class="p-3 sm:p-3.5 flex flex-col justify-between flex-1 gap-1.5">
-            <h2 class="text-bone font-semibold text-sm sm:text-[15px] leading-snug line-clamp-2">
-              ${item.name}
-            </h2>
-            <p class="text-amberBrioche font-bold text-sm sm:text-[15px] tracking-tight">
-              ${formatPrice(item.price)}
-            </p>
-          </div>
-        </article>
-      `).join("");
+        // Build body content: either a clean variant list or a crisp price range display
+        let detailsHTML = "";
+        if (isMultiVariant) {
+          detailsHTML = `
+            <div class="mt-3 pt-3 border-t border-warmBorder/80 space-y-2">
+              ${item.variants.map(v => `
+                <div class="flex items-center justify-between gap-2 text-sm">
+                  <span class="text-bone/90 font-medium">${v.name}</span>
+                  <span class="${v.price === 'Buyurtma uchun' ? 'text-sandMuted text-xs font-medium' : 'text-amberBrioche font-bold'} whitespace-nowrap">
+                    ${v.price}
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          detailsHTML = `
+            <div class="mt-3 pt-3 border-t border-warmBorder/80 flex flex-col gap-1">
+              <p class="text-amberBrioche font-extrabold text-base sm:text-lg tracking-tight">
+                ${item.priceRange || item.variants[0].price}
+              </p>
+              <p class="text-sandMuted text-xs leading-snug">
+                ${item.subtitle}
+              </p>
+            </div>
+          `;
+        }
+
+        return `
+          <article
+            onclick="openItemModal('${item.id}')"
+            class="group cursor-pointer bg-surface border border-warmBorder rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:border-amberBrioche/40 hover:-translate-y-0.5 active:scale-[0.99] shadow-lg shadow-black/30"
+          >
+            <!-- Single Appetizing Photo -->
+            <div class="w-full aspect-[16/10] bg-espresso overflow-hidden relative">
+              <img
+                src="${item.image}"
+                alt="${item.title}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='https://placehold.co/800x500/171513/A89F94?text=BURGER+HOUSE';"
+                class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+              ${item.badge ? `
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-espresso/85 backdrop-blur-md border border-warmBorder text-amberBrioche text-[11px] font-bold tracking-wide">
+                  ${item.badge}
+                </span>
+              ` : ""}
+            </div>
+
+            <!-- Card Info & Variants -->
+            <div class="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-display text-lg sm:text-xl font-bold text-bone leading-tight">
+                    ${item.title}
+                  </h2>
+                  <span class="w-7 h-7 rounded-full bg-espresso border border-warmBorder flex items-center justify-center text-amberBrioche group-hover:bg-amberBrioche group-hover:text-espresso transition shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                    </svg>
+                  </span>
+                </div>
+                ${detailsHTML}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     /**
      * =========================================================================
-     * 6. ITEM QUICK-VIEW SHEET
+     * 6. ITEM DETAIL MODAL (ORDER BY PHONE)
      * =========================================================================
      */
     function openItemModal(itemId) {
-      const item = MENU_ITEMS.find(i => i.id === itemId);
+      const item = MENU_DATA.find(i => i.id === itemId);
       if (!item) return;
 
       const imgEl = document.getElementById("modal-item-img");
       imgEl.src = item.image;
-      imgEl.alt = item.name;
+      imgEl.alt = item.title;
       imgEl.onerror = () => {
-        imgEl.src = "https://placehold.co/800x600/171513/9B948B?text=BURGER+HOUSE";
+        imgEl.src = "https://placehold.co/800x500/171513/A89F94?text=BURGER+HOUSE";
       };
 
-      document.getElementById("modal-item-name").textContent = item.name;
-      document.getElementById("modal-item-price").textContent = formatPrice(item.price);
+      const badgeEl = document.getElementById("modal-item-badge");
+      if (item.badge) {
+        badgeEl.textContent = item.badge;
+        badgeEl.classList.remove("hidden");
+      } else {
+        badgeEl.classList.add("hidden");
+      }
+
+      document.getElementById("modal-item-title").textContent = item.title;
+
+      const subEl = document.getElementById("modal-item-subtitle");
+      if (item.subtitle) {
+        subEl.textContent = item.subtitle;
+        subEl.classList.remove("hidden");
+      } else {
+        subEl.classList.add("hidden");
+      }
+
+      // Render variants list inside modal
+      const variantsContainer = document.getElementById("modal-variants-container");
+      variantsContainer.innerHTML = item.variants.map(v => `
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-espresso border border-warmBorder">
+          <span class="text-sm font-semibold text-bone">${v.name}</span>
+          <span class="text-sm font-extrabold text-amberBrioche whitespace-nowrap">${v.price}</span>
+        </div>
+      `).join("");
 
       const modal = document.getElementById("item-modal");
       const backdrop = modal.querySelector(".sheet-backdrop");
@@ -697,258 +581,6 @@
         modal.classList.remove("flex");
         document.body.style.overflow = "";
       }, 260);
-    }
-
-    /**
-     * =========================================================================
-     * 7. INTERACTIVE LOCATION PICKER (LEAFLET.JS)
-     * =========================================================================
-     */
-    function createPinIcon(colorHex) {
-      return L.divIcon({
-        className: "custom-pin",
-        html: `
-          <div class="relative flex items-center justify-center w-8 h-8">
-            <span class="pin-ring absolute w-7 h-7 rounded-full" style="background:${colorHex};"></span>
-            <span class="relative w-4 h-4 rounded-full border-2 border-[#0E0D0C] shadow-lg" style="background:${colorHex};"></span>
-          </div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-    }
-
-    function initMap() {
-      if (mapInstance) return;
-
-      const startLat = pinnedLocation.lat;
-      const startLng = pinnedLocation.lng;
-
-      mapInstance = L.map("leaflet-map", {
-        center: [startLat, startLng],
-        zoom: RESTAURANT_CONFIG.coordinates.zoom,
-        zoomControl: true
-      });
-
-      // Dark CartoDB tiles (sleek & matches espresso aesthetic)
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: "abcd",
-        maxZoom: 19
-      }).addTo(mapInstance);
-
-      // Customer Draggable Marker (Amber)
-      customerMarker = L.marker([startLat, startLng], {
-        draggable: true,
-        icon: createPinIcon("#E59535")
-      }).addTo(mapInstance);
-
-      // Restaurant Static Marker (Emerald)
-      restaurantMarker = L.marker(
-        [RESTAURANT_CONFIG.coordinates.lat, RESTAURANT_CONFIG.coordinates.lng],
-        {
-          draggable: false,
-          icon: createPinIcon("#10B981")
-        }
-      );
-
-      // Drag event
-      customerMarker.on("dragend", function (e) {
-        const pos = e.target.getLatLng();
-        updateCustomerPin(pos.lat, pos.lng);
-      });
-
-      // Tap/Click map event
-      mapInstance.on("click", function (e) {
-        if (currentTab === "customer") {
-          customerMarker.setLatLng(e.latlng);
-          updateCustomerPin(e.latlng.lat, e.latlng.lng);
-        }
-      });
-
-      updateCoordsDisplay(startLat, startLng);
-    }
-
-    function openLocationModal(tab = "customer") {
-      const modal = document.getElementById("location-modal");
-      const backdrop = modal.querySelector(".sheet-backdrop");
-      const panel = document.getElementById("location-modal-panel");
-
-      document.getElementById("landmark-input").value = pinnedLocation.landmark || "";
-      document.getElementById("selected-address-text").textContent = pinnedLocation.address || "Xaritadan nuqtani tanlang";
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.body.style.overflow = "hidden";
-
-      requestAnimationFrame(() => {
-        backdrop.classList.remove("opacity-0");
-        panel.classList.remove("translate-y-full", "sm:translate-y-4", "opacity-0");
-      });
-
-      setTimeout(() => {
-        initMap();
-        switchLocationTab(tab);
-        mapInstance.invalidateSize();
-      }, 280);
-    }
-
-    function closeLocationModal() {
-      const modal = document.getElementById("location-modal");
-      const backdrop = modal.querySelector(".sheet-backdrop");
-      const panel = document.getElementById("location-modal-panel");
-
-      backdrop.classList.add("opacity-0");
-      panel.classList.add("translate-y-full", "sm:translate-y-4", "opacity-0");
-
-      setTimeout(() => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        document.body.style.overflow = "";
-      }, 260);
-    }
-
-    function switchLocationTab(tab) {
-      currentTab = tab;
-      const tabCust = document.getElementById("tab-customer");
-      const tabRest = document.getElementById("tab-restaurant");
-      const panelCust = document.getElementById("panel-customer");
-      const panelRest = document.getElementById("panel-restaurant");
-      const gpsBtn = document.getElementById("gps-detect-btn");
-
-      if (tab === "customer") {
-        tabCust.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-surface text-bone shadow";
-        tabRest.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-stoneMuted hover:text-bone";
-        panelCust.classList.remove("hidden");
-        panelRest.classList.add("hidden");
-        gpsBtn.classList.remove("hidden");
-
-        if (mapInstance) {
-          if (mapInstance.hasLayer(restaurantMarker)) mapInstance.removeLayer(restaurantMarker);
-          if (!mapInstance.hasLayer(customerMarker)) customerMarker.addTo(mapInstance);
-          mapInstance.setView([pinnedLocation.lat, pinnedLocation.lng], 15, { animate: true });
-        }
-      } else {
-        tabRest.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-surface text-bone shadow";
-        tabCust.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-stoneMuted hover:text-bone";
-        panelRest.classList.remove("hidden");
-        panelCust.classList.add("hidden");
-        gpsBtn.classList.add("hidden");
-
-        if (mapInstance) {
-          if (mapInstance.hasLayer(customerMarker)) mapInstance.removeLayer(customerMarker);
-          if (!mapInstance.hasLayer(restaurantMarker)) restaurantMarker.addTo(mapInstance);
-          mapInstance.setView([RESTAURANT_CONFIG.coordinates.lat, RESTAURANT_CONFIG.coordinates.lng], 16, { animate: true });
-        }
-      }
-    }
-
-    function updateCoordsDisplay(lat, lng) {
-      document.getElementById("selected-coords-text").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-    }
-
-    async function updateCustomerPin(lat, lng) {
-      pinnedLocation.lat = lat;
-      pinnedLocation.lng = lng;
-      updateCoordsDisplay(lat, lng);
-
-      const addrEl = document.getElementById("selected-address-text");
-      addrEl.textContent = "Manzil aniqlanmoqda...";
-
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=uz`
-        );
-        if (!res.ok) throw new Error("Geocode failed");
-        const data = await res.json();
-        const a = data.address || {};
-        const parts = [a.road || a.neighbourhood || a.suburb, a.house_number, a.city || a.town || a.county].filter(Boolean);
-        const readable = parts.length > 0 ? parts.join(", ") : (data.display_name ? data.display_name.split(",").slice(0, 3).join(",") : "Belgilangan nuqta");
-        pinnedLocation.address = readable;
-        addrEl.textContent = readable;
-      } catch (err) {
-        pinnedLocation.address = `Belgilangan nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        addrEl.textContent = pinnedLocation.address;
-      }
-    }
-
-    function detectUserLocation() {
-      if (!navigator.geolocation) {
-        showToast("Qurilmangizda GPS qo'llab-quvvatlanmaydi");
-        return;
-      }
-      showToast("Joylashuv aniqlanmoqda...");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          if (mapInstance && customerMarker) {
-            customerMarker.setLatLng([latitude, longitude]);
-            mapInstance.setView([latitude, longitude], 16, { animate: true });
-          }
-          updateCustomerPin(latitude, longitude);
-          showToast("Joylashuvingiz aniqlandi");
-        },
-        () => {
-          showToast("Joylashuvga ruxsat berilmadi");
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-
-    function saveCustomerLocation() {
-      pinnedLocation.landmark = document.getElementById("landmark-input").value.trim();
-      pinnedLocation.isSaved = true;
-
-      try {
-        localStorage.setItem("burger_house_location", JSON.stringify(pinnedLocation));
-      } catch (e) {
-        console.warn("LocalStorage save error:", e);
-      }
-
-      updateHeaderLocationUI();
-      closeLocationModal();
-      showToast("Lokatsiya saqlandi");
-    }
-
-    function updateHeaderLocationUI() {
-      const label = document.getElementById("header-loc-label");
-      const icon = document.getElementById("header-loc-icon");
-      const badge = document.getElementById("bottom-loc-badge");
-
-      if (pinnedLocation.isSaved) {
-        label.textContent = pinnedLocation.address || "Lokatsiya belgilangan";
-        icon.classList.remove("text-amberBrioche");
-        icon.classList.add("text-emerald-400");
-        badge.classList.remove("hidden");
-      } else {
-        label.textContent = "Lokatsiya belgilash";
-        icon.classList.add("text-amberBrioche");
-        icon.classList.remove("text-emerald-400");
-        badge.classList.add("hidden");
-      }
-    }
-
-    function copyLocationLink() {
-      const landmark = document.getElementById("landmark-input").value.trim();
-      const mapUrl = `https://www.google.com/maps?q=${pinnedLocation.lat.toFixed(6)},${pinnedLocation.lng.toFixed(6)}`;
-      const textToCopy = landmark
-        ? `Manzil: ${pinnedLocation.address}\nMo'ljal: ${landmark}\nXarita: ${mapUrl}`
-        : `Manzil: ${pinnedLocation.address}\nXarita: ${mapUrl}`;
-
-      // iFrame-safe clipboard copy
-      const textarea = document.createElement("textarea");
-      textarea.value = textToCopy;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-        showToast("Manzil linki nusxalandi");
-      } catch (err) {
-        showToast("Nusxalab bo'lmadi");
-      }
-      document.body.removeChild(textarea);
     }
 
     // Boot App
